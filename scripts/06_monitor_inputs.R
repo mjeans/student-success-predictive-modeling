@@ -1,5 +1,6 @@
 source("R/preprocessing.R")
 source("R/modeling.R")
+source("R/queue_release.R")
 
 data <- read.csv("data/synthetic_student_success.csv", stringsAsFactors = FALSE)
 bundle <- readRDS("artifacts/model_bundle.rds")
@@ -13,6 +14,10 @@ write.csv(monitor$grades, "outputs/grade-drift.csv", row.names = FALSE, na = "")
 stress <- current
 stress$lms_days_active[seq_len(floor(nrow(stress) * .5))] <- NA_real_
 stress_report <- monitor_scoring_inputs(stress, reference)
+outage <- current
+outage$lms_days_active <- NA_real_
+held <- prepare_support_queue(outage, bundle)
+stopifnot(is.null(held$scores), held$monitor$disposition == "human_review")
 bad_units <- current
 bad_units$first_30d_attendance_rate <- 100 * bad_units$first_30d_attendance_rate
 unit_error <- tryCatch({ validate_scoring_inputs(bad_units); "not_blocked" }, error = function(e) "blocked")
@@ -32,7 +37,10 @@ report <- c("# Scoring-input monitoring: executed synthetic example", "",
   md_table(monitor$grades), "", "## Controlled failure drills", "",
   "| Scenario | Observed response |", "|---|---|",
   paste0("| Attendance sent as 95 instead of 0.95 | ", unit_error, " before scoring |"),
-  paste0("| Half the LMS values removed | ", stress_report$disposition, " |"), "",
+  paste0("| Half the LMS values removed | ", stress_report$disposition, " |"),
+  paste0("| Entire LMS feed missing | ", held$monitor$disposition,
+         "; queue withheld before prediction (0 scores) |"), "",
+  "The scoring entry point checks inputs itself. A blocked or held refresh leaves a header-only queue, never a prior run's students. A successful input screen does not guarantee adequate staffing or authorize outreach.", "",
   "The drills change copies of synthetic inputs only. They do not retrain the model, change the validation threshold, alter test outcomes, or regenerate the dashboard graphics.", "",
   "## Operational response", "",
   "A schema/range failure blocks scoring; correct the upstream extract and rerun. A drift alert calls for source and population review, not automatic retraining. Hold any outreach release until a responsible team reviews material alerts. Later, when outcome labels mature, assess discrimination, calibration, subgroup error and workload separately. A passed input check is not deployment approval.", "",

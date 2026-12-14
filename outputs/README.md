@@ -6,6 +6,7 @@ Running `make all` writes the following files here:
 - `test_metrics.csv` — selected-model temporal holdout metrics
 - `subgroup_metrics.csv` — audit metrics with minimum-cell suppression
 - `threshold_analysis.csv` — workload and classification tradeoffs
-- `scored_holdout_cohort.csv` — example review-queue output
+- `scored_holdout_cohort.csv` — local example queue; header only when a refresh is blocked
+- [Input monitoring and failure drills](input-monitoring-report.md) — aggregate gate results
 
-These files are ignored because they contain generated record-level scores or results that continuous integration recreates. Portfolio-level benchmark results are summarized in the main README, while the scripts remain the authoritative reproducible source.
+Only aggregate results are published. Row-level scores are ignored by Git. Continuous integration regenerates the queue and checks [the frozen benchmark](../tests/test_benchmark.R) without committing any student-level rows.
