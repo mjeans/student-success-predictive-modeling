@@ -2,6 +2,8 @@ source("R/data_generation.R")
 source("R/preprocessing.R")
 source("R/metrics.R")
 source("R/modeling.R")
+source("R/reporting.R")
+source("R/queue_release.R")
 expect_error <- function(expr) stopifnot(inherits(try(force(expr), silent = TRUE), "try-error"))
 d <- generate_student_success_data(250L)
 s <- temporal_split(d)
@@ -36,4 +38,29 @@ bundle <- make_model_bundle(s$train, s$validation)
 full <- predict_bundle(bundle, s$test)
 only_features <- s$test[c(model_numeric_features, model_categorical_features)]
 stopifnot(isTRUE(all.equal(full, predict_bundle(bundle, only_features))))
+
+# Run the export boundary itself: success, then an all-NA CSV column, then
+# a malformed feed. On failed refreshes not even stale scores may survive.
+input <- tempfile(fileext = ".csv")
+model <- tempfile(fileext = ".rds")
+queue <- tempfile(fileext = ".csv")
+saveRDS(bundle, model)
+current <- s$train
+current$academic_year <- "2025-26" # unchanged training distribution for this unit test
+write.csv(current, input, row.names = FALSE)
+export_support_queue(input, model, queue)
+stopifnot(nrow(read.csv(queue)) == nrow(current))
+outage <- current
+outage$lms_days_active <- NA_real_
+write.csv(outage, input, na = "", row.names = FALSE)
+message_text <- tryCatch(export_support_queue(input, model, queue),
+                         error = conditionMessage)
+stopifnot(grepl("human_review: lms_days_active all_missing", message_text),
+          nrow(read.csv(queue)) == 0L)
+current$prior_attendance_rate <- 95
+write.csv(current, input, row.names = FALSE)
+expect_error(export_support_queue(input, model, queue))
+stopifnot(nrow(read.csv(queue)) == 0L)
+bundle$preprocessor$monitoring_reference <- NULL
+expect_error(prepare_support_queue(s$test, bundle))
 cat("All input-contract, drift, and predictor-boundary checks passed.\n")

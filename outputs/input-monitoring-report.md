@@ -30,6 +30,9 @@ The illustrative thresholds flag an absolute mean shift above 0.5 training SD, m
 |---|---|
 | Attendance sent as 95 instead of 0.95 | blocked before scoring |
 | Half the LMS values removed | human_review |
+| Entire LMS feed missing | human_review; queue withheld before prediction (0 scores) |
+
+The scoring entry point checks inputs itself. A blocked or held refresh leaves a header-only queue, never a prior run's students. A successful input screen does not guarantee adequate staffing or authorize outreach.
 
 The drills change copies of synthetic inputs only. They do not retrain the model, change the validation threshold, alter test outcomes, or regenerate the dashboard graphics.
 

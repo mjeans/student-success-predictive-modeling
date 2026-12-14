@@ -1,6 +1,6 @@
-.PHONY: all data train evaluate score report monitor test clean
+.PHONY: all data train evaluate score report monitor test benchmark clean
 
-all: data train evaluate score report monitor test
+all: data train evaluate score report monitor test benchmark
 
 data:
 	Rscript scripts/01_generate_data.R
@@ -17,6 +17,9 @@ score: train
 test:
 	Rscript tests/test_pipeline.R
 	Rscript tests/test_input_monitoring.R
+
+benchmark: evaluate score
+	Rscript tests/test_benchmark.R
 
 monitor: train
 	Rscript scripts/06_monitor_inputs.R

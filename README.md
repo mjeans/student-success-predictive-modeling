@@ -21,7 +21,7 @@ The output is a **support-review queue**, not an automated decision. Staff must 
 
 ## Reference results
 
-**Beyond model fitting:** [Scoring-input monitoring and controlled failure drills](outputs/input-monitoring-report.md) demonstrate wrong-unit detection, schema checks, missing-feed alerts, and training-reference drift review. [Read the policy](docs/input-monitoring.md). The model's existing validation threshold and graphics are unchanged.
+**What happens if a feed fails?** With valid synthetic inputs the locked threshold flags 352 of 2,000 students. Remove the LMS feed and the [scoring gate](R/queue_release.R) stops before prediction, leaving no student rows for outreach. See the [executed failure drills](outputs/input-monitoring-report.md), [policy](docs/input-monitoring.md) and [benchmark checks](tests/test_benchmark.R). A passed input screen does not guarantee capacity or authorize outreach.
 
 The deterministic benchmark compares logistic regression with a constrained decision tree. Logistic regression is selected on the 2024–25 validation cohort using average precision first and Brier score second. The final model is evaluated once on the untouched 2025–26 cohort.
 
@@ -94,7 +94,10 @@ Rscript scripts/02_train_models.R
 Rscript scripts/03_evaluate_models.R
 Rscript scripts/04_score_new_cohort.R
 Rscript scripts/05_publish_report.R
+Rscript scripts/06_monitor_inputs.R
 Rscript tests/test_pipeline.R
+Rscript tests/test_input_monitoring.R
+Rscript tests/test_benchmark.R
 ```
 
 Runtime data, fitted artifacts, and scored records are intentionally ignored by Git. The full workflow regenerates them deterministically, and continuous integration verifies the pipeline on every pull request.

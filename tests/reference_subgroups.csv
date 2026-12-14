@@ -1,0 +1,15 @@
+group_variable,group,n,schools,positives,flagged,suppressed
+gender,Female,996,30,272,183,FALSE
+gender,Male,959,30,224,164,FALSE
+gender,Nonbinary,45,23,NA,NA,TRUE
+race_ethnicity,Black,403,30,91,65,FALSE
+race_ethnicity,White,401,30,111,76,FALSE
+race_ethnicity,Asian,371,30,103,67,FALSE
+race_ethnicity,Multiracial,421,30,103,73,FALSE
+race_ethnicity,Hispanic,404,30,92,71,FALSE
+economically_disadvantaged,0,1106,30,147,58,FALSE
+economically_disadvantaged,1,894,30,353,294,FALSE
+multilingual_learner,0,1562,30,396,276,FALSE
+multilingual_learner,1,438,30,104,76,FALSE
+disability_status,0,1721,30,401,269,FALSE
+disability_status,1,279,30,99,83,FALSE
